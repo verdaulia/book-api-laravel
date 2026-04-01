@@ -10,54 +10,91 @@ use Illuminate\Support\Facades\Validator;
 
 class BookController extends Controller
 {
+    // GET ALL
     public function index()
     {
-        $books = Book::all();
-        return BookResource::collection($books);
+        $books = Book::latest()->paginate(5);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'List Data Books',
+            'data' => BookResource::collection($books)
+        ]);
     }
 
+    // GET DETAIL
     public function show(Book $book)
     {
-        return new BookResource(true, 'Book found', $book);
+        return response()->json([
+            'success' => true,
+            'message' => 'Detail Book',
+            'data' => new BookResource($book)
+        ]);
     }
 
+    // CREATE
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
             'publisher' => 'required|string|max:255',
-            'year' => 'required|integer|between:0,2023'
+            'year' => 'required|integer|between:0,2025'
         ]);
 
         if ($validator->fails()) {
-            return new BookResource(false, 'Validation failed', $validator->errors());
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'data' => $validator->errors()
+            ], 422);
         }
 
         $book = Book::create($request->all());
-        return new BookResource(true, 'Book created successfully', $book);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Book created successfully',
+            'data' => new BookResource($book)
+        ]);
     }
 
+    // UPDATE
     public function update(Request $request, Book $book)
     {
         $validator = Validator::make($request->all(), [
             'title' => 'string|max:255',
             'author' => 'string|max:255',
             'publisher' => 'string|max:255',
-            'year' => 'integer|between:0,2023'
+            'year' => 'integer|between:0,2025'
         ]);
 
         if ($validator->fails()) {
-            return new BookResource(false, 'Validation failed', $validator->errors());
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'data' => $validator->errors()
+            ], 422);
         }
 
         $book->update($request->all());
-        return new BookResource(true, 'Book updated successfully', $book);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Book updated successfully',
+            'data' => new BookResource($book)
+        ]);
     }
 
+    // DELETE
     public function destroy(Book $book)
     {
         $book->delete();
-        return new BookResource(true, 'Book deleted successfully', null);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Book deleted successfully',
+            'data' => null
+        ]);
     }
 }
